@@ -2,6 +2,26 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<script>
+/* always start from the hero: no restored scroll, no leftover #anchor */
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+(() => {
+  let touched = false;
+  ['wheel','touchstart','keydown','pointerdown'].forEach(t => addEventListener(t, () => touched = true, {passive:true, capture:true}));
+  const top = () => { if (!touched) scrollTo({top:0, left:0, behavior:'instant'}); };
+  addEventListener('load', () => { top(); requestAnimationFrame(top); });
+  addEventListener('pageshow', e => { if (e.persisted) touched = false; top(); });
+})();
+/* in-page links scroll without writing #menu into the URL */
+addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  const el = a && document.getElementById(a.getAttribute('href').slice(1));
+  if (!el || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+});
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Milk & Flavour — specialty coffee, Kraków</title>
 <meta name="description" content="Specialty coffee w Krakowie. Mleko 58–62°C, espresso kalibrowane codziennie, szybki bar.">
@@ -67,7 +87,9 @@ header.on{background:rgba(250,250,249,.88);backdrop-filter:blur(16px);-webkit-ba
 .device{position:relative;aspect-ratio:4/5;max-width:430px;width:100%;margin-left:auto;background:linear-gradient(#F0EFEB,#E7E5DF);border-radius:8px;overflow:hidden}
 .device::before{content:"";position:absolute;left:14%;right:14%;top:13%;bottom:0;border-radius:999px 999px 0 0;background:linear-gradient(#FDE047,#FACC15)}
 .device .hud{position:absolute;z-index:2;font:500 10px var(--head);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
-.device canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.device::after{content:"";position:absolute;left:50%;top:56%;width:96%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(closest-side,rgba(255,253,235,.95),rgba(255,247,190,.5) 48%,rgba(255,247,190,0));animation:glow 5.5s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+.device canvas{z-index:1;position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
 .device canvas:active{cursor:grabbing}
 .hint{position:absolute;z-index:2;pointer-events:none;left:20px;right:20px;bottom:18px;display:flex;justify-content:space-between;align-items:center;font:500 11px var(--head);letter-spacing:.12em;text-transform:uppercase}
 .hint i{font-style:normal;background:#fff;padding:5px 9px;border-radius:3px}
@@ -150,7 +172,6 @@ footer{padding:90px 0 36px;text-align:center}
 footer .wrap{position:relative;z-index:2}
 #final{width:min(360px,84%);display:block;margin:0 auto}
 #fill{transform-box:fill-box;transform-origin:center}
-#art path{stroke-dasharray:1;stroke-dashoffset:1}
 .fin h2{margin:30px 0 12px}
 .fin p{color:var(--muted)}
 .pct{font:500 12px var(--head);letter-spacing:.14em;margin-top:16px;font-variant-numeric:tabular-nums}
@@ -399,12 +420,12 @@ dialog[open]{animation:card .5s var(--ease)}
       <circle cx="180" cy="180" r="136" fill="#fff" stroke="#0A0A0A" stroke-width="3"/>
       <circle cx="180" cy="180" r="118" fill="#F1F1EE"/>
       <g id="fill" transform="scale(0)"><circle cx="180" cy="180" r="118" fill="#8A5A35"/></g>
-      <g id="art" fill="none" stroke="#FBF3E6" stroke-linecap="round" stroke-width="13">
-        <path pathLength="1" d="M105 190C105 280 255 280 255 190"/>
-        <path pathLength="1" d="M122 160C122 238 238 238 238 160"/>
-        <path pathLength="1" d="M139 133C139 198 221 198 221 133"/>
-        <path pathLength="1" d="M180 110C110 45 120 160 180 137C240 160 250 45 180 110"/>
-        <path pathLength="1" d="M180 100V273" stroke-width="6"/>
+      <g id="art" fill="#FBF3E6">
+        <defs><clipPath id="wordClip"><rect id="wordRect" x="90" y="120" width="0" height="120"/></clipPath></defs>
+        <g id="wreath"></g>
+        <path id="artHeart" opacity="0" d="M180 139C151 119 150 98 165 95C173 93 178 99 180 105C182 99 187 93 195 95C210 98 209 119 180 139Z"/>
+        <path clip-path="url(#wordClip)" d="M111.0 199.5Q109.9 199.5 109.2 199.1Q108.5 198.6 108.5 197.6Q108.5 196.4 109.2 195.5Q109.9 194.6 111.2 193.8Q112.4 193.0 113.9 192.2Q115.3 191.4 116.8 190.4Q116.8 189.3 116.2 188.3Q115.6 187.4 114.0 186.3Q115.3 185.9 116.2 185.1Q117.1 184.3 117.6 183.4Q118.1 182.4 118.1 181.6Q118.1 181.0 117.8 180.5Q117.5 180.0 116.7 180.0Q115.7 180.0 114.8 180.9Q114.0 181.8 113.2 183.1Q112.4 184.5 111.7 186.1L111.0 185.5Q111.8 183.6 112.6 181.9Q113.4 180.3 114.5 179.4Q115.6 178.4 117.2 178.4Q118.6 178.4 119.5 179.2Q120.5 179.9 120.5 181.4Q120.5 182.4 120.0 183.4Q119.5 184.4 118.6 185.2Q117.8 186.0 116.7 186.6Q117.5 187.1 118.0 187.9Q118.6 188.6 118.9 189.3Q120.1 188.4 121.1 187.2Q122.0 186.1 122.6 184.6L123.0 185.2Q122.5 186.6 121.6 187.9Q120.6 189.2 119.2 190.2Q119.3 190.4 119.3 190.7Q119.4 190.9 119.4 191.3Q119.4 192.7 118.7 194.2Q118.0 195.6 116.9 196.8Q115.7 198.0 114.2 198.8Q112.7 199.5 111.0 199.5ZM110.6 198.2Q111.2 198.2 112.1 197.8Q113.1 197.3 114.1 196.5Q115.0 195.6 115.8 194.4Q116.5 193.2 116.8 191.7Q115.5 192.5 114.3 193.2Q113.0 193.9 112.0 194.6Q110.9 195.3 110.3 195.9Q109.7 196.6 109.7 197.3Q109.7 197.8 109.9 198.0Q110.2 198.2 110.6 198.2ZM123.7 191.7Q122.6 191.7 121.8 191.0Q120.9 190.3 120.9 188.8Q120.9 187.6 121.5 186.3Q122.0 184.9 122.9 183.6Q123.9 182.2 125.1 181.1Q126.3 180.1 127.6 179.4Q129.0 178.7 130.4 178.7Q131.8 178.7 132.8 179.5Q133.8 180.2 133.8 181.4Q133.8 182.3 133.2 182.7Q132.5 183.1 131.7 182.9Q131.7 182.6 131.8 182.3Q131.8 182.0 131.8 181.7Q131.8 181.0 131.6 180.5Q131.3 180.0 130.4 180.0Q129.5 180.0 128.5 180.6Q127.6 181.2 126.7 182.2Q125.8 183.3 125.1 184.5Q124.4 185.7 124.0 186.9Q123.6 188.0 123.6 189.0Q123.6 190.0 124.4 190.0Q125.1 190.0 126.1 189.3Q127.0 188.5 128.0 187.4Q128.9 186.3 129.8 185.1Q130.6 183.9 131.3 183.1Q131.4 182.9 131.5 182.9Q131.7 182.9 132.1 183.0Q132.4 183.2 132.8 183.4Q133.1 183.6 133.1 184.0Q133.1 184.3 132.8 184.8Q132.5 185.4 132.2 186.0Q131.8 186.6 131.5 187.2Q131.2 187.8 131.2 188.4Q131.2 188.8 131.4 189.2Q131.7 189.6 132.2 189.6Q133.0 189.6 134.5 188.4Q135.9 187.2 137.4 184.4L138.0 185.0Q137.2 186.8 136.1 188.2Q135.0 189.6 133.8 190.4Q132.5 191.2 131.3 191.2Q129.9 191.2 129.2 190.3Q128.6 189.4 128.5 188.4V188.3Q127.2 189.9 126.1 190.8Q124.9 191.7 123.7 191.7ZM134.7 199.5Q134.5 199.5 134.2 199.4Q133.9 199.2 133.7 199.0Q133.4 198.8 133.4 198.7Q134.2 196.2 134.8 194.5Q135.4 192.7 135.8 191.1Q136.2 189.5 136.5 187.8Q136.8 186.1 137.2 183.8Q137.5 181.6 137.9 178.5Q137.9 178.1 138.0 177.9Q138.1 177.7 138.7 177.7Q139.7 177.7 140.2 178.3Q140.6 178.8 140.6 179.5Q140.6 179.8 140.5 180.7Q140.4 181.5 140.2 182.6Q140.8 181.7 141.6 180.8Q142.4 179.9 143.4 179.4Q144.5 178.8 145.6 178.8Q147.3 178.8 148.3 179.9Q149.4 181.0 149.4 182.8Q149.4 184.1 148.8 185.6Q148.2 187.0 147.2 188.3Q146.1 189.6 144.6 190.4Q143.1 191.2 141.3 191.2Q140.2 191.2 139.6 191.0Q138.9 190.7 138.9 190.4Q138.9 190.1 139.2 190.1Q139.4 190.0 139.7 190.0Q141.3 190.0 142.6 189.4Q143.9 188.7 144.8 187.7Q145.8 186.7 146.3 185.5Q146.8 184.4 146.8 183.2Q146.8 182.2 146.3 181.5Q145.9 180.8 144.9 180.8Q144.0 180.8 143.2 181.3Q142.3 181.8 141.6 182.6Q140.9 183.5 140.3 184.3Q139.7 185.2 139.4 185.9Q138.8 188.1 138.3 190.3Q137.8 192.5 137.3 194.3Q136.8 196.2 136.4 197.5Q135.9 198.8 135.3 199.3Q135.0 199.5 134.7 199.5ZM156.6 191.0Q155.3 191.0 154.6 190.4Q153.8 189.7 153.8 188.6Q153.8 187.7 154.3 186.6Q154.7 185.6 155.2 184.5Q155.7 183.5 155.7 182.7Q155.7 181.9 155.2 181.4Q154.7 180.9 154.0 180.6Q153.3 182.4 152.4 184.1Q151.5 185.8 150.9 186.8L150.4 185.8Q150.9 185.0 151.6 183.4Q152.4 181.8 153.1 179.8Q152.8 179.5 152.8 178.9Q152.8 178.0 153.3 177.3Q153.8 176.5 154.3 176.5Q154.7 176.5 154.9 176.9Q155.1 177.4 155.1 177.6Q155.1 177.7 154.9 178.2Q154.8 178.6 154.7 178.8Q154.8 179.2 155.3 179.5Q155.9 179.9 156.6 180.3Q157.3 180.8 157.8 181.5Q158.3 182.2 158.3 183.3Q158.3 184.2 157.9 185.2Q157.5 186.2 157.0 187.1Q156.6 188.0 156.6 188.6Q156.6 189.1 156.8 189.2Q157.1 189.4 157.4 189.4Q158.2 189.4 159.1 188.9Q160.0 188.4 160.8 187.6Q161.6 186.9 162.3 186.0Q162.9 185.2 163.2 184.5L164.0 185.1Q163.4 186.5 162.2 187.9Q161.0 189.3 159.5 190.2Q158.1 191.0 156.6 191.0ZM164.4 191.7Q163.3 191.7 162.4 191.0Q161.6 190.3 161.6 188.8Q161.6 187.6 162.2 186.3Q162.7 184.9 163.6 183.6Q164.6 182.2 165.8 181.1Q167.0 180.1 168.3 179.4Q169.7 178.7 171.1 178.7Q172.5 178.7 173.5 179.5Q174.5 180.2 174.5 181.4Q174.5 182.3 173.9 182.7Q173.2 183.1 172.4 182.9Q172.4 182.6 172.5 182.3Q172.5 182.0 172.5 181.7Q172.5 181.0 172.3 180.5Q172.0 180.0 171.1 180.0Q170.2 180.0 169.2 180.6Q168.3 181.2 167.4 182.2Q166.5 183.3 165.8 184.5Q165.1 185.7 164.7 186.9Q164.3 188.0 164.3 189.0Q164.3 190.0 165.1 190.0Q165.8 190.0 166.8 189.3Q167.7 188.5 168.6 187.4Q169.6 186.3 170.5 185.1Q171.3 183.9 172.0 183.1Q172.1 182.9 172.2 182.9Q172.4 182.9 172.7 183.0Q173.1 183.2 173.5 183.4Q173.8 183.6 173.8 184.0Q173.8 184.3 173.5 184.8Q173.2 185.4 172.8 186.0Q172.5 186.6 172.2 187.2Q171.9 187.8 171.9 188.4Q171.9 188.8 172.1 189.2Q172.4 189.6 172.9 189.6Q173.7 189.6 175.1 188.4Q176.6 187.2 178.1 184.4L178.7 185.0Q177.9 186.8 176.8 188.2Q175.7 189.6 174.5 190.4Q173.2 191.2 172.0 191.2Q170.6 191.2 169.9 190.3Q169.3 189.4 169.2 188.4V188.3Q167.9 189.9 166.7 190.8Q165.6 191.7 164.4 191.7ZM181.2 191.9Q179.5 191.9 178.5 191.2Q177.5 190.5 177.1 189.5Q176.6 188.4 176.6 187.3Q176.6 186.3 176.9 185.8Q177.2 185.3 177.6 185.0Q178.0 184.8 178.3 184.6Q178.7 184.5 178.8 184.3Q179.7 183.5 180.6 182.3Q181.4 181.2 182.1 179.8V179.4Q182.1 178.1 182.5 177.5Q183.0 177.0 183.6 177.0Q184.0 177.0 184.2 177.2Q184.3 177.4 184.4 177.7Q184.4 177.9 184.3 178.1Q184.2 178.4 184.2 178.9Q184.2 179.9 184.7 181.1Q185.2 182.4 185.7 183.9Q186.1 185.3 186.1 186.8Q186.1 187.2 186.1 187.5Q186.1 187.9 186.0 188.2Q187.0 187.9 188.0 187.0Q189.0 186.1 189.9 184.4L190.3 184.7Q189.7 186.6 188.5 187.7Q187.3 188.9 185.7 189.2Q185.2 190.5 184.0 191.2Q182.7 191.9 181.2 191.9ZM181.0 190.4Q181.6 190.4 182.2 190.1Q182.8 189.7 183.1 189.1Q181.7 188.8 180.6 188.0Q179.5 187.3 178.9 186.5Q178.5 186.6 178.5 187.4Q178.5 188.5 179.1 189.4Q179.7 190.4 181.0 190.4ZM183.4 188.1Q183.4 187.9 183.5 187.5Q183.5 187.2 183.5 187.1Q183.4 185.6 183.1 184.1Q182.7 182.6 182.3 181.1Q181.7 182.1 180.9 183.3Q180.1 184.5 179.4 185.3Q180.0 186.2 181.0 187.0Q182.0 187.8 183.4 188.1ZM189.3 199.5Q188.1 199.5 187.4 199.1Q186.7 198.6 186.7 197.6Q186.7 196.4 187.5 195.5Q188.2 194.6 189.4 193.8Q190.6 193.0 192.1 192.2Q193.6 191.4 195.1 190.4Q195.0 189.3 194.4 188.3Q193.8 187.4 192.3 186.3Q193.6 185.9 194.5 185.1Q195.4 184.3 195.8 183.4Q196.3 182.4 196.3 181.6Q196.3 181.0 196.0 180.5Q195.7 180.0 194.9 180.0Q193.9 180.0 193.1 180.9Q192.2 181.8 191.4 183.1Q190.6 184.5 189.9 186.1L189.3 185.5Q190.0 183.6 190.8 181.9Q191.6 180.3 192.8 179.4Q193.9 178.4 195.4 178.4Q196.8 178.4 197.8 179.2Q198.7 179.9 198.7 181.4Q198.7 182.4 198.2 183.4Q197.7 184.4 196.9 185.2Q196.0 186.0 195.0 186.6Q195.7 187.1 196.3 187.9Q196.8 188.6 197.1 189.3Q198.3 188.4 199.3 187.2Q200.3 186.1 200.8 184.6L201.3 185.2Q200.8 186.6 199.8 187.9Q198.8 189.2 197.5 190.2Q197.5 190.4 197.6 190.7Q197.6 190.9 197.6 191.3Q197.6 192.7 196.9 194.2Q196.3 195.6 195.1 196.8Q193.9 198.0 192.4 198.8Q190.9 199.5 189.3 199.5ZM188.8 198.2Q189.4 198.2 190.4 197.8Q191.3 197.3 192.3 196.5Q193.3 195.6 194.0 194.4Q194.8 193.2 195.0 191.7Q193.8 192.5 192.5 193.2Q191.2 193.9 190.2 194.6Q189.2 195.3 188.5 195.9Q187.9 196.6 187.9 197.3Q187.9 197.8 188.2 198.0Q188.4 198.2 188.8 198.2ZM201.9 191.7Q200.8 191.7 200.0 191.0Q199.2 190.3 199.2 188.8Q199.2 187.6 199.7 186.3Q200.2 184.9 201.2 183.6Q202.1 182.2 203.3 181.1Q204.5 180.1 205.9 179.4Q207.2 178.7 208.6 178.7Q210.0 178.7 211.0 179.5Q212.0 180.2 212.0 181.4Q212.0 182.3 211.4 182.7Q210.8 183.1 209.9 182.9Q210.0 182.6 210.0 182.3Q210.1 182.0 210.1 181.7Q210.1 181.0 209.8 180.5Q209.5 180.0 208.7 180.0Q207.7 180.0 206.8 180.6Q205.8 181.2 204.9 182.2Q204.0 183.3 203.3 184.5Q202.6 185.7 202.2 186.9Q201.8 188.0 201.8 189.0Q201.8 190.0 202.6 190.0Q203.4 190.0 204.3 189.3Q205.2 188.5 206.2 187.4Q207.1 186.3 208.0 185.1Q208.9 183.9 209.5 183.1Q209.6 182.9 209.8 182.9Q209.9 182.9 210.3 183.0Q210.7 183.2 211.0 183.4Q211.3 183.6 211.3 184.0Q211.3 184.3 211.1 184.8Q210.8 185.4 210.4 186.0Q210.0 186.6 209.7 187.2Q209.4 187.8 209.4 188.4Q209.4 188.8 209.7 189.2Q209.9 189.6 210.4 189.6Q211.2 189.6 212.7 188.4Q214.1 187.2 215.6 184.4L216.3 185.0Q215.5 186.8 214.4 188.2Q213.2 189.6 212.0 190.4Q210.8 191.2 209.5 191.2Q208.1 191.2 207.5 190.3Q206.8 189.4 206.7 188.4V188.3Q205.4 189.9 204.3 190.8Q203.2 191.7 201.9 191.7ZM232.3 191.2Q231.0 191.2 230.4 190.4Q229.7 189.7 229.7 188.6Q229.7 187.8 230.0 187.1Q230.2 186.3 230.4 185.5Q230.7 184.8 230.7 184.2Q230.7 183.6 230.4 183.4Q230.2 183.2 229.9 183.2Q229.1 183.2 228.1 184.4Q227.1 185.5 225.6 187.8Q225.1 188.6 224.6 189.5Q224.1 190.3 223.8 190.9Q223.5 190.9 223.0 190.8Q222.5 190.7 222.1 190.6Q221.8 190.4 221.8 190.1Q221.8 189.8 222.1 188.9Q222.4 188.0 222.9 186.9Q223.3 185.7 223.6 184.6Q224.0 183.5 224.0 182.7Q224.0 182.3 223.8 182.0Q223.6 181.7 223.3 181.7Q222.6 181.7 221.6 182.6Q220.6 183.4 219.5 184.7Q218.4 186.1 217.5 187.7Q216.5 189.4 215.9 191.1Q215.5 191.1 215.0 190.9Q214.5 190.8 214.1 190.6Q213.7 190.3 213.7 190.2Q213.7 190.1 213.9 189.2Q214.1 188.3 214.5 186.9Q214.8 185.6 215.2 184.1Q215.5 182.7 215.8 181.6Q215.9 181.3 216.6 181.0Q217.2 180.7 217.7 180.7Q218.1 180.7 218.5 181.0Q218.8 181.3 218.8 181.8Q218.8 182.1 218.7 182.8Q218.5 183.4 218.3 184.2Q219.0 183.3 219.8 182.3Q220.6 181.4 221.4 180.7Q222.3 180.0 223.1 179.5Q224.0 179.1 224.8 179.1Q226.1 179.1 226.5 180.0Q226.9 180.9 226.9 181.9Q226.9 182.3 226.9 182.7Q226.8 183.2 226.7 183.6Q226.6 184.0 226.4 184.6Q227.0 183.6 227.7 182.8Q228.5 182.1 229.4 181.6Q230.2 181.1 231.2 181.1Q232.5 181.1 233.0 181.9Q233.5 182.7 233.5 183.6Q233.5 184.5 233.2 185.4Q232.9 186.4 232.6 187.2Q232.4 188.1 232.4 188.7Q232.4 189.0 232.5 189.3Q232.7 189.6 233.2 189.6Q234.1 189.6 234.9 188.8Q235.8 187.9 236.5 186.7Q237.2 185.5 237.7 184.4L238.3 185.1Q237.7 186.5 236.9 187.9Q236.0 189.3 234.9 190.3Q233.8 191.2 232.3 191.2ZM238.5 199.5Q237.6 199.5 236.9 199.0Q236.2 198.5 236.2 197.3Q236.2 196.3 236.8 195.4Q237.5 194.6 238.5 193.9Q239.5 193.1 240.6 192.6Q241.8 192.0 242.8 191.5Q243.2 190.5 243.6 189.0Q244.1 187.5 244.4 186.3Q243.4 187.7 242.2 188.8Q241.1 189.9 239.6 189.9Q239.0 189.9 238.4 189.7Q237.7 189.4 237.2 188.8Q236.8 188.2 236.8 187.1Q236.8 186.3 237.1 185.0Q237.4 183.8 237.9 182.6Q238.4 181.4 238.9 180.6Q239.5 179.9 239.9 179.9Q240.1 179.9 240.4 180.0Q240.8 180.2 241.2 180.4Q241.6 180.7 241.7 181.0Q241.4 181.4 241.0 182.1Q240.6 182.9 240.3 183.8Q240.0 184.7 239.7 185.6Q239.5 186.4 239.5 187.1Q239.5 187.6 239.7 187.9Q239.9 188.3 240.5 188.3Q241.2 188.3 242.0 187.7Q242.8 187.1 243.5 186.2Q244.3 185.2 244.9 184.3Q245.0 184.0 245.0 183.5Q245.1 183.0 245.3 182.5Q245.4 181.9 245.8 181.5Q246.3 181.0 247.0 181.0Q247.3 181.0 247.5 181.0Q247.8 181.1 248.1 181.1Q248.1 181.6 247.7 183.1Q247.4 184.5 246.8 186.4Q246.3 188.3 245.6 190.2Q247.0 189.7 248.5 188.4Q250.0 187.0 250.9 184.6L251.5 185.1Q251.0 186.7 250.0 188.0Q249.0 189.2 247.7 190.1Q246.4 190.9 245.1 191.5Q244.2 193.7 243.2 195.5Q242.1 197.3 241.0 198.4Q239.8 199.5 238.5 199.5ZM238.1 198.3Q238.8 198.3 239.9 196.9Q241.0 195.6 242.2 192.9Q241.1 193.5 240.0 194.2Q239.0 194.9 238.2 195.7Q237.5 196.5 237.5 197.3Q237.5 197.7 237.6 198.0Q237.8 198.3 238.1 198.3Z"/>
+        <g id="artCity" opacity="0"><text x="180" y="226" text-anchor="middle" font-family="Space Grotesk,system-ui,sans-serif" font-size="9.5" font-weight="500" letter-spacing="3.2">KRAKÓW</text></g>
       </g>
       <path d="M38 180a142 142 0 0 1 42-100" fill="none" stroke="#FACC15" stroke-width="4"/>
     </svg><canvas id="paint"></canvas>
@@ -427,7 +448,10 @@ dialog[open]{animation:card .5s var(--ease)}
         <button class="btn" type="button" id="artStart">Nalej własny latte art</button>
         <button class="btn" type="button" id="toolPour" hidden>1. Lej</button>
         <button class="btn" type="button" id="toolCut" hidden>2. Przetnij</button>
-        <button class="btn" type="button" id="artDemo" hidden>▶ Pokaż jak</button>
+        <button class="btn" type="button" data-demo="serce" hidden>▶ Serce</button>
+        <button class="btn" type="button" data-demo="tulipan" hidden>▶ Tulipan</button>
+        <button class="btn" type="button" data-demo="rozeta" hidden>▶ Rozeta</button>
+        <button class="btn" type="button" id="artUndo" hidden>↶ Cofnij</button>
         <button class="btn y" type="button" id="artOrder" hidden>Chcę to w filiżance →</button>
         <button class="btn" type="button" id="artClear" hidden>Wyczyść</button>
         <button class="btn y" type="button" id="artSave" hidden>Zapisz na story</button>
@@ -604,7 +628,11 @@ quiz.addEventListener('click', e => { if(e.target===quiz){ const r = quiz.getBou
    Surface-flow model: every bit of milk poured at point c displaces what is already
    on the surface, p' = c + (p-c)*sqrt(1 + dr2/|p-c|^2). Cutting through drags it. */
 const wrapCup = $('cupwrap'), paint = $('paint'), pc = paint.getContext('2d'), pitcher = $('pitcher');
-let strokes = [], blob = null, tool = 'pour', ptr = null, pid = null, demo = 0, artRaf = 0, artPrev = 0;
+let strokes = [], blob = null, tool = 'pour', ptr = null, pid = null, demo = null, artRaf = 0, artPrev = 0, history_ = [];
+function snapshot(){
+  history_.push(strokes.map(b => { const c = b.map(p => p.slice()); c.t = b.t; return c; }));
+  if(history_.length>25) history_.shift();
+}
 paint.width = paint.height = 720;
 function drawStrokes(g){
   g.save(); g.beginPath(); g.arc(180,180,118,0,Math.PI*2); g.clip();
@@ -628,23 +656,50 @@ function newBlob(x,y){
   blob.t = 0; strokes.push(blob);
   if(strokes.length>140) strokes.shift();
 }
-function pourAt(x,y,dt){
-  if(Math.hypot(x-180,y-180)>116) return;
-  if(!blob || blob.t>260) newBlob(x,y);
+const FLOW = {src:1.0, jet:.05, sigma:44, split:520, tau:380, cutR:11, cutK:.8};
+let jet = null;
+function inside(b,x,y){
+  let c = false;
+  for(let i=0,j=b.length-1;i<b.length;j=i++){
+    const p=b[i], q=b[j];
+    if((p[1]>y)!==(q[1]>y) && x < (q[0]-p[0])*(y-p[1])/(q[1]-p[1])+p[0]) c = !c;
+  }
+  return c;
+}
+function pourStep(x,y,dt){
+  if(!blob){ jet = {x, y, vx:0, vy:0}; newBlob(x,y); }
+  else if(blob.t>FLOW.split || (blob.t>90 && !inside(blob,x,y))) newBlob(x,y);
   blob.t += dt;
-  const dr2 = dt*1.55;
+  // momentum comes from the hand: the milk travels where the stream travels
+  const a = 1-Math.exp(-dt/FLOW.tau);
+  jet.vx += ((x-jet.x)/dt - jet.vx)*a; jet.vy += ((y-jet.y)/dt - jet.vy)*a; jet.x = x; jet.y = y;
+  const sp = Math.hypot(jet.vx, jet.vy), ux = sp ? jet.vx/sp : 0, uy = sp ? jet.vy/sp : 0;
+  const A = FLOW.jet*dt*Math.tanh(sp/.045), dr2 = dt*FLOW.src, s2 = FLOW.sigma**2, R2 = 118*118;
   for(const b of strokes) for(const p of b){
-    const dx=p[0]-x, dy=p[1]-y, k=Math.sqrt(1+dr2/Math.max(dx*dx+dy*dy,.5));
-    p[0]=x+dx*k; p[1]=y+dy*k;
+    let dx=p[0]-x, dy=p[1]-y, r2=dx*dx+dy*dy;
+    const k=Math.sqrt(1+dr2/Math.max(r2,.5));
+    dx*=k; dy*=k; r2=dx*dx+dy*dy;
+    if(A > 1e-5 && r2 < s2*9){
+      const X=x+dx-180, Y=y+dy-180, w=Math.max(0,1-(X*X+Y*Y)/R2), g=A*w*w*Math.exp(-r2/(2*s2));
+      const al = dx*ux+dy*uy, ac = -dx*uy+dy*ux;           // along / across the stream
+      const f = g*(1-ac*ac/s2), q = g*al*ac/s2;            // forward in the middle, curling back at the sides
+      dx += f*ux - q*uy; dy += f*uy + q*ux;
+    }
+    p[0]=x+dx; p[1]=y+dy;
   }
   refine();
+}
+function pourAt(x,y,dt){
+  if(Math.hypot(x-180,y-180)>116) return;
+  const from = blob && jet ? [jet.x, jet.y] : [x,y], n = Math.ceil(dt/17);
+  for(let i=1;i<=n;i++) pourStep(from[0]+(x-from[0])*i/n, from[1]+(y-from[1])*i/n, dt/n);
 }
 function cutTo(a,b){
   const n = Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3);
   for(let s=0;s<n;s++){
     const x=a[0]+(b[0]-a[0])*s/n, y=a[1]+(b[1]-a[1])*s/n, mx=(b[0]-a[0])/n, my=(b[1]-a[1])/n;
     for(const bl of strokes) for(const p of bl){
-      const k=Math.exp(-Math.hypot(p[0]-x,p[1]-y)/17)*.95; p[0]+=mx*k; p[1]+=my*k;
+      const k=Math.exp(-Math.hypot(p[0]-x,p[1]-y)/FLOW.cutR)*FLOW.cutK; p[0]+=mx*k; p[1]+=my*k;
     }
     refine();
   }
@@ -655,29 +710,52 @@ function place(x,y,pouring){
   pitcher.classList.add('show'); pitcher.classList.toggle('pour', pouring);
 }
 const HINT = {
-  pour:'Przytrzymaj, żeby lać. W jednym miejscu robisz serce, ruszając na boki rozetę.',
-  cut:'Teraz pociągnij cienką strugą przez wzór, od góry do dołu.'};
+  pour:'Przytrzymaj i prowadź strugę. Mleko płynie tam, gdzie ją ciągniesz. Nie wiesz jak? Puść jeden z przykładów.',
+  cut:'Teraz pociągnij cienką strugą przez cały wzór, od góry do dołu.'};
 function setTool(t){
   tool = t; $('toolPour').classList.toggle('act', t==='pour'); $('toolCut').classList.toggle('act', t==='cut');
   $('artHint').textContent = wrapCup.classList.contains('drawing') ? HINT[t] : '';
 }
+/* demos are scripts for the same engine the visitor uses */
+const ease = u => u*u*(3-2*u);
+const pour = (ms,at) => ({ms, at, k:'pour'}), move = (ms,at) => ({ms, at, k:'move'}), cut = (ms,at) => ({ms, at, k:'cut'});
+const line = (a,b) => u => [a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u];
+const DEMOS = {
+  serce: {done:'Serce: nalej plamę, zjedź strugą trochę w dół, potem przetnij.', steps:[
+    pour(1700, line([180,152],[180,156])), pour(900, u => line([180,156],[180,196])(ease(u))),
+    move(650, line([180,196],[180,72])), cut(1400, u => line([180,72],[180,286])(ease(u)))]},
+  tulipan: {done:'Tulipan: trzy nalania, każde zaczyna się wyżej i pcha w dół poprzednie.', steps:[
+    pour(1150, u => line([180,158],[180,228])(ease(u))), move(550, line([180,228],[180,122])),
+    pour(850, u => line([180,122],[180,180])(ease(u))), move(500, line([180,180],[180,91])),
+    pour(620, u => line([180,91],[180,133])(ease(u))), move(600, line([180,133],[180,55])),
+    cut(1500, u => line([180,55],[180,292])(ease(u)))]},
+  rozeta: {done:'Rozeta: bujaj na boki i schodź w dół, coraz węziej, potem długie cięcie.', steps:[
+    pour(5200, u => [180+Math.sin(u*5200/135)*(30-21*u), 110+135*u]), move(700, line([180,245],[180,54])),
+    cut(1600, u => line([180,54],[180,290])(ease(u)))]}
+};
+function demoStep(dt){
+  const d = demo, st = d.steps[d.i];
+  d.t = Math.min(st.ms, d.t+dt);
+  const p = st.at(d.t/st.ms);
+  if(st.k==='pour') pourAt(p[0],p[1],dt);
+  else { blob = null; if(st.k==='cut') cutTo(d.last||p,p); }
+  d.last = p; d.p = p; d.k = st.k;
+  if(d.t>=st.ms){ d.i++; d.t = 0; blob = null; }
+  return d.i < d.steps.length;
+}
 function artTick(now){
   const dt = Math.min(34, now-artPrev || 16); artPrev = now;
   if(demo){
-    const t = now-demo;
-    if(t<2300){ const x=180+Math.sin(t/90)*3, y=188-t/2300*18; place(x,y,true); pourAt(x,y,dt*1.25); ptr=null; }
-    else if(t<2900){ place(180,85,false); blob=null; ptr=[180,85]; setTool('cut'); }
-    else if(t<4300){
-      let u=(t-2900)/1400; u=u*u*(3-2*u); const to=[180,85+u*200];
-      place(...to,true); cutTo(ptr,to); ptr=to;
-    } else { stopArt(); $('artHint').textContent = 'Tak się robi serce. Teraz Ty.'; setTool('pour'); $('artHint').textContent = 'Tak się robi serce. Wyczyść i spróbuj sam.'; return; }
+    const alive = demoStep(dt);
+    place(...demo.p, demo.k!=='move');
+    if(!alive){ const msg = demo.done; stopArt(); setTool('pour'); $('artHint').textContent = msg+' Wyczyść i spróbuj sam.'; return; }
   } else if(ptr && tool==='pour') pourAt(ptr[0],ptr[1],dt);
   repaint();
   artRaf = requestAnimationFrame(artTick);
 }
 function startLoop(){ if(!artRaf){ artPrev = performance.now(); artRaf = requestAnimationFrame(artTick); } }
 function stopArt(){
-  cancelAnimationFrame(artRaf); artRaf = 0; demo = 0; ptr = null; pid = null; blob = null;
+  cancelAnimationFrame(artRaf); artRaf = 0; demo = null; ptr = null; pid = null; blob = null;
   pitcher.classList.remove('show','pour'); repaint();
 }
 const pos = e => {
@@ -686,6 +764,7 @@ const pos = e => {
 };
 paint.addEventListener('pointerdown', e => {
   if(pid!==null || demo) return;
+  snapshot();
   pid = e.pointerId; paint.setPointerCapture(pid); ptr = pos(e); blob = null;
   place(...ptr,true); startLoop();
 });
@@ -707,19 +786,21 @@ function artMode(on){
   wrapCup.classList.toggle('drawing', on);
   wrapCup.classList.toggle('custom', strokes.length>0);
   $('artStart').hidden = on; $('artStart').textContent = strokes.length ? 'Lej dalej' : 'Nalej własny latte art';
-  ['toolPour','toolCut','artDemo','artOrder','artClear','artSave','artDone'].forEach(id => $(id).hidden = !on);
+  ['toolPour','toolCut','artUndo','artOrder','artClear','artSave','artDone'].forEach(id => $(id).hidden = !on);
+  document.querySelectorAll('[data-demo]').forEach(b => b.hidden = !on);
   setTool('pour');
   kick();
 }
 $('artStart').onclick = () => { artMode(true); wrapCup.scrollIntoView({block:'center', behavior: reduced.matches ? 'auto' : 'smooth'}); };
 $('artDone').onclick = () => artMode(false);
-$('artClear').onclick = () => { strokes = []; stopArt(); setTool('pour'); };
+$('artClear').onclick = () => { if(strokes.length) snapshot(); strokes = []; stopArt(); setTool('pour'); };
+$('artUndo').onclick = () => { stopArt(); if(history_.length) strokes = history_.pop(); repaint(); };
 $('toolPour').onclick = () => { stopArt(); setTool('pour'); };
 $('toolCut').onclick = () => { stopArt(); setTool('cut'); };
-$('artDemo').onclick = () => {
-  stopArt(); strokes = []; setTool('pour'); $('artHint').textContent = 'Patrz: najpierw lejemy, potem przecinamy.';
-  demo = performance.now(); startLoop();
-};
+document.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => {
+  stopArt(); if(strokes.length) snapshot(); strokes = []; setTool('pour'); $('artHint').textContent = 'Patrz na dzbanek…';
+  demo = {...DEMOS[b.dataset.demo], i:0, t:0}; startLoop();
+});
 
 /* order the drink with your art */
 const order = $('order');
@@ -895,9 +976,9 @@ document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
 
 /* ---------- the pour ---------- */
 const svg = $('flow'), path = $('stream'), shine = $('shine'), drop = $('drop');
-const fillG = $('fill'), art = [...document.querySelectorAll('#art path')];
+const fillG = $('fill');
 const soaks = [...document.querySelectorAll('.soak')].map(el => ({el, top:0, h:0, last:-1}));
-let L = 0, samples = [], vh = 0, startY = 0, endY = 0, tops = [];
+let L = 0, samples = [], Q = [], NS = 900, s0 = 0, s1 = 1, vh = 0, startY = 0, endY = 0, tops = [];
 let t0 = 0, target = 0, cur = 0, raf = 0, prev = 0;
 const docTop = el => el.getBoundingClientRect().top + scrollY;
 
@@ -974,7 +1055,8 @@ function drawCup(now){
   for(const {f,n,v} of vis){
     const d=Math.max(0, -.5*n[0]+.62*n[1]+.6*n[2]), sp=f.flat?0:Math.pow(d,22)*105;
     const k=f.flat?.97:.6+.72*d;
-    const col=`rgb(${(f.role ? pal[f.role] : f.c).map(x=>Math.min(255,x*k+sp)|0)})`;
+    const rim = f.flat ? 0 : Math.pow(1-Math.min(1,Math.abs(n[2])),3)*.55, RIM=[255,214,90];
+    const col=`rgb(${(f.role ? pal[f.role] : f.c).map((x,i)=>Math.min(255,(x*k+sp)*(1-rim)+RIM[i]*rim)|0)})`;
     cx.beginPath();
     for(const p of v){ const [a,b]=project(p); cx.lineTo(a,b); }
     cx.closePath(); cx.fillStyle=cx.strokeStyle=col; cx.fill(); cx.stroke();
@@ -1019,6 +1101,35 @@ cv.addEventListener('pointermove', e => {
 ['pointerup','pointercancel'].forEach(t => cv.addEventListener(t, () => dragX=null));
 sizeCup(); requestAnimationFrame(cupLoop);
 
+/* footer latte art: laurel, "zapraszamy", heart. Filled shapes only, nothing is visible before its turn */
+const leaves = [];
+(() => {
+  const add = (x,y,rot,size,at) => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg','path');
+    e.setAttribute('d','M0 0C7 -9 20 -9 30 0C20 9 7 9 0 0Z'); $('wreath').appendChild(e);
+    leaves.push({e,x,y,rot,size,at});
+  };
+  for(const side of [-1,1]) for(let i=0;i<8;i++){
+    const a = (90 - side*(12+i*17))*Math.PI/180, out = i%2 ? 1 : -1, R = 88 + out*4;
+    const tangent = a*180/Math.PI - side*90;
+    add(180+R*Math.cos(a), 180+R*Math.sin(a), tangent + side*out*25, .82-i*.045, i*.055);
+  }
+})();
+let lastInvite = -1;
+function drawInvite(f){
+  const t = Math.round(clamp((f-.5)/.48)*400)/400;
+  if(t===lastInvite) return; lastInvite = t;
+  const out = u => 1-Math.pow(1-clamp(u),3);
+  for(const l of leaves){
+    const k = out((t-l.at)/.2)*l.size;
+    l.e.setAttribute('transform',`translate(${l.x} ${l.y}) rotate(${l.rot}) scale(${k})`);
+    l.e.setAttribute('visibility', k>.01 ? 'visible' : 'hidden');
+  }
+  $('wordRect').setAttribute('width', 180*clamp((t-.3)/.5));
+  $('artHeart').setAttribute('opacity', out((t-.76)/.16));
+  $('artCity').setAttribute('opacity', out((t-.84)/.16));
+}
+
 function build(){
   vh = innerHeight;
   svg.style.height = '0px';
@@ -1033,39 +1144,44 @@ function build(){
   tops = [...document.querySelectorAll('[data-gap]')].map(docTop);
   let d = `M${x0} ${y0}`, x = x0, y = y0;
   const to = (nx, ny) => { const k=(ny-y)*.5; d += ` C${x} ${y+k} ${nx} ${ny-k} ${nx} ${ny}`; x=nx; y=ny; };
-  to(mob ? xl : x0-30, tops[0]-10);
-  to(xl, tops[0]+115);
-  to(xl, tops[1]-35);
-  to(xr, tops[1]+105);
-  to(xr, tops[2]-35);
-  to(xl, tops[2]+105);
+  to(mob ? xl : x0-30, tops[0]-60);
+  to(xl, tops[0]+125);
+  to(xl, tops[1]-115);
+  to(xr, tops[1]+120);
+  to(xr, tops[2]-115);
+  to(xl, tops[2]+120);
   to(xl, tops[3]-70);
   const fr = $('final').getBoundingClientRect();
   to(fr.left+fr.width/2, fr.top+scrollY+fr.height*.18);
   path.setAttribute('d',d); shine.setAttribute('d',d);
   L = path.getTotalLength();
-  samples = []; for(let i=0;i<=400;i++){ samples.push(path.getPointAtLength(L*i/400).y); }
+  samples = []; Q = [0];
+  for(let i=0;i<=NS;i++){
+    const pt = path.getPointAtLength(L*i/NS);
+    if(i){ const a = samples[i-1]; Q.push(Q[i-1] + Math.max(0,pt.y-a.y) + .17*Math.abs(pt.x-a.x)); }
+    samples.push({x:pt.x, y:pt.y});
+  }
+  s0 = t0 + vh*.27;
+  s1 = Math.max(s0+1, Math.min(H - vh*1.6, y - vh*.72));
   startY = y0; endY = y;
   path.style.strokeDasharray = shine.style.strokeDasharray = `${L} ${L+20}`;
   soaks.forEach(o => { o.top = docTop(o.el); o.h = o.el.offsetHeight; o.last = -1; });
   movePill(); kick();
 }
-function lenAtY(y){
-  if(y<=samples[0]) return 0;
-  if(y>=samples[400]) return L;
-  let lo=0, hi=400;
-  while(hi-lo>1){ const m=(lo+hi)>>1; samples[m]<y ? lo=m : hi=m; }
-  return L*(lo + (y-samples[lo])/((samples[hi]-samples[lo])||1))/400;
+function lenAt(u){
+  const q = u*Q[NS];
+  let lo=0, hi=NS;
+  while(hi-lo>1){ const m=(lo+hi)>>1; Q[m]<q ? lo=m : hi=m; }
+  return L*(lo + clamp((q-Q[lo])/((Q[hi]-Q[lo])||1)))/NS;
 }
 function render(sy){
   const tilt = clamp((sy-t0)/(vh*.28)), e = tilt*tilt*(3-2*tilt);
   tiltE = e;
   $('tilt').textContent = String(Math.round(48*e)).padStart(2,'0');
   const max = Math.max(1, document.body.scrollHeight - vh), p = clamp(sy/max);
-  // head of the stream drifts from upper part of the screen to the very end
-  let head = sy + vh*(.58 + .42*p*p);
-  head = startY + (head-startY)*clamp((sy-t0-vh*.27)/(vh*.35));
-  const len = sy < t0+vh*.27 ? 0 : lenAtY(head);
+  // the drop moves in proportion to the scrollbar, start to finish
+  const len = sy <= s0 ? 0 : lenAt(clamp((sy-s0)/(s1-s0)));
+  const head = len ? path.getPointAtLength(len).y : startY;
   path.style.strokeDashoffset = shine.style.strokeDashoffset = L-len;
   path.style.opacity = shine.style.opacity = len>1 ? 1 : 0;
   if(len>1 && len<L-2){
@@ -1080,7 +1196,7 @@ function render(sy){
   const fs = clamp(f/.6), k = 1-Math.pow(1-fs,3);
   fillG.setAttribute('transform',`translate(${180-180*k} ${180-180*k}) scale(${k})`);
   fillG.style.transformBox = 'view-box'; fillG.style.transformOrigin = '0 0';
-  art.forEach((a,i) => a.style.strokeDashoffset = 1-clamp((f-.5-i*.075)/.2));
+  drawInvite(f);
   $('pct').textContent = Math.round(f*100);
   $('finT').textContent = f>.97 ? (theme==='matcha' ? 'Twoja matcha jest gotowa.' : 'Twoja kawa jest gotowa.') : 'Jeszcze się leje…';
   $('header').classList.toggle('on', sy>12);
@@ -1088,7 +1204,7 @@ function render(sy){
 function loop(now){
   const dt = Math.min(64, now-prev || 16); prev = now;
   // frame-rate independent smoothing: identical feel at 60, 120 or 144 Hz
-  cur += (target-cur) * (reduced.matches ? 1 : 1-Math.exp(-dt/85));
+  cur += (target-cur) * (reduced.matches ? 1 : 1-Math.exp(-dt/45));
   if(Math.abs(target-cur)<.3) cur = target;
   render(cur);
   raf = cur!==target ? requestAnimationFrame(loop) : 0;
